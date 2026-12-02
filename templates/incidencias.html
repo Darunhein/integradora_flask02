@@ -162,6 +162,13 @@
         <label for="ip_afectada">IP afectada</label>
         <input id="ip_afectada" name="ip_afectada" placeholder="192.168.1.25">
 
+        <label for="prioridad">Prioridad</label>
+        <select id="prioridad" name="prioridad">
+          <option value="baja">baja</option>
+          <option value="media" selected>media</option>
+          <option value="alta">alta</option>
+        </select>
+
         <label for="estado">Estado</label>
         <select id="estado" name="estado">
           <option value="abierta">abierta</option>
@@ -175,6 +182,21 @@
     </section>
 
     <section>
+      <form method="get" style="margin-bottom: 1rem;">
+        <label for="filtro_estado">Filtrar por estado</label>
+        <select id="filtro_estado" name="estado">
+          <option value="abierta {% if estado_actual == 'abierta' %} selected{% endif %}">abierta</option>
+          <option value="en_proceso {% if estado_actual == 'en_proceso' %} selected{% endif %}">en_proceso</option>
+          <option value="cerrada {% if estado_actual == 'cerrada' %} selected{% endif %}">cerrada</option>
+          <option value="">All of the above</option>
+        </select>
+        <label for="q">Buscar en Título</label>
+        <input id="q" name="q" value="{{ q_actual }}" placeholder="Palabra_clave..." type="text">
+        <button type="submit">Filtrar</button>
+      </form>
+    </section>
+    
+    <section>
       <h2>Incidencias registradas</h2>
       {% if incidencias %}
         <div class="table-responsive">
@@ -186,6 +208,8 @@
               <th>Descripción</th>
               <th>IP</th>
               <th>Fecha</th>
+              <th>ID</th>
+              <th>Prioridad</th>
             </tr>
           </thead>
           <tbody>
@@ -196,6 +220,8 @@
                 <td>{{ item.get('descripcion', '') }}</td>
                 <td>{{ item.get('ip_afectada', '—') }}</td>
                 <td>{{ item.get('timestamp', '') }}</td>
+                <td>{{ item.get('id', '—') }}</td>
+                <td>{{ item.get('prioridad', 'media') }}</td>
               </tr>
             {% endfor %}
           </tbody>

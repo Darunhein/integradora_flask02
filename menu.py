@@ -269,18 +269,37 @@ def vista_incidencias():
 
         # Lee los 4 campos del formulario de incidencias.
         # El segundo argumento de .get() es el valor si el campo no existe.
-        registrar_incidencia(
-            titulo=request.form.get("titulo", ""),
-            descripcion=request.form.get("descripcion", ""),
-            estado=request.form.get("estado", "abierta"),
+        titulo = request.form.get("titulo", "").strip()
+        descripcion = request.form.get("descripcion", "").strip()
+        prioridad = request.form.get("prioridad", "media").strip()
+        estado = request.form.get("estado", "abierta").strip()
+
+        if not titulo or not descripcion:
+            flash("Titulo y descripción son obligatorios.", "error")
+            return redirect(url_for("vista_incidencias"))
+
+        if estado not in {"abierta", "en_proceso", "cerrada"}:
+            flash("Estado no válido.", "error") 
+            return redirect(url_for("vista_incidencias"))
+
+        nueva = registrar_incidencia(
+            titulo=titulo,
+            descripcion=descripcion,
+            estado=estado,
             ip_afectada=request.form.get("ip_afectada", ""),
+            prioridad=prioridad,
         )
+
         # Mensaje de confirmación que se mostrará en la siguiente petición GET.
-        flash("Incidencia guardada en Network_Logs.jsonl", "ok")
+        flash(f"Incidencia #{nueva['id']} guardada en Network_Logs.jsonl", "ok")
         # Redirige a GET /incidencias para mostrar la lista actualizada.
         return redirect(url_for("vista_incidencias"))
+
+        estado_actual = request.args.get("estado", "")
+        q_actual = request.args.get("q", "")
+        lista = consultar_incidencias(estado=estado_actual, q=q_actual)
 
     # Solo llega aquí en GET. Lee todas las incidencias del archivo.
     lista = consultar_incidencias()
     # Renderiza el template pasando la lista como variable "incidencias".
-    return render_template("incidencias.html", incidencias=lista)
+    return render_template("incidencias.html", incidencias=lista, estado_actual=estado_actual, q_actual=q_actual)

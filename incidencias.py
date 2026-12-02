@@ -6,14 +6,15 @@ Registrar y consultar incidencias. La captura de datos se hace en
 templates/incidencias.html (ya no se usa XML).
 """
 
-import json
 from datetime import datetime
+import json
+import uuid
 
 # Importa la ruta del archivo de log y la función que escribe en él.
 from Output import ARCHIVO_LOG, guardar_jsonl
 
 
-def registrar_incidencia(titulo="", descripcion="", estado="abierta", ip_afectada=""):
+def registrar_incidencia(titulo="", descripcion="", estado="abierta", ip_afectada="", prioridad="media"):
     """
     Construye un diccionario de incidencia con los datos del formulario HTML
     y lo persiste como una línea JSON en Network_Logs.jsonl.
@@ -54,6 +55,14 @@ def registrar_incidencia(titulo="", descripcion="", estado="abierta", ip_afectad
     descripcion = (descripcion or "Sin descripción").strip()
     estado = (estado or "abierta").strip()
     ip_afectada = (ip_afectada or "").strip()
+    
+    ESTADOS_VALIDOS ={"abierta", "en proceso", "cerrada"}
+    PRIORIDADES_VALIDAS ={"baja", "media", "alta"}
+
+    if estado not in ESTADOS_VALIDOS:
+      estado = "abierta"
+    if prioridad not in PRIORIDADES_VALIDAS:
+      prioridad = "media"
 
     # TODO (alumno):
     # 1. Validar que 'estado' sea uno de: abierta, en_proceso, cerrada.
@@ -71,6 +80,8 @@ def registrar_incidencia(titulo="", descripcion="", estado="abierta", ip_afectad
         "descripcion": descripcion,
         "estado": estado,
         "ip_afectada": ip_afectada,
+        "id": str(uuid.uuid4())[:8],
+        "prioridad": prioridad,
     }
 
     # guardar_jsonl convierte el dict a JSON y lo escribe en Network_Logs.jsonl.
@@ -80,7 +91,7 @@ def registrar_incidencia(titulo="", descripcion="", estado="abierta", ip_afectad
     return incidencia
 
 
-def consultar_incidencias():
+def consultar_incidencias(estado="", q=""):
     """
     Abre Network_Logs.jsonl, lo lee línea por línea y devuelve únicamente
     los registros cuyo campo "tipo" sea "incidencia".
@@ -110,6 +121,8 @@ def consultar_incidencias():
     list: Lista de dicts, uno por incidencia registrada.
     """
     encontradas = []
+    estado = (estado or "").strip()
+    q = (q or "").strip().lower()
 
     # TODO (alumno):
     # 1. Filtrar por estado (solo abiertas, por ejemplo) desde un query param.
@@ -130,7 +143,12 @@ def consultar_incidencias():
                 registro = json.loads(linea)
                 # Solo se incluyen los registros que son incidencias.
                 if registro.get("tipo") == "incidencia":
-                    encontradas.append(registro)
+                  if estado and registro.get("estado") != estado:
+                     continue
+                  if q and q not in registro.get("titulo", "").lower():
+                     continue
+                encontradas.append(registro)
+                
     except FileNotFoundError:
         # Si el archivo no existe aún, se devuelve una lista vacía
         # en lugar de lanzar un error que rompa la página.
