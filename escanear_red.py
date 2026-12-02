@@ -7,14 +7,19 @@ los resultados en Inventario_Red.jsonl a través de Output.py.
 Los datos se muestran en HTML, no en consola.
 """
 
-import random
+from unittest import expectedFailure
 from datetime import datetime
+from generador_logs import obtener_ip_local
+import random
+import ipaddress
+import re
+import platform, subprocess
 
 # guardar_en_inventario escribe en Inventario_Red.jsonl (no en el log general).
 from Output import guardar_en_inventario
 
 
-def generar_host_simulado(indice, prefijo="192.168.1"):
+def generar_host_simulado(indice, prefijo=".".join(obtener_ip_local().split(".")[:3]) + ".0/24"):
     """
     Fabricates a dict with fictitious data of a network host
     Makes no real connection to the network; everything is invented with random.
@@ -44,6 +49,7 @@ def generar_host_simulado(indice, prefijo="192.168.1"):
     #    prefijo de tu red local (ej. 192.168.1.X).
     # 2. Agregar campos: mac, hostname, puerto_abierto, latencia_ms.
     # 3. Usar random.choice para variar el estado (activo/inactivo).
+    mac = ":".join(f"{random.randit(0, 255):02x}"for _ in range(6))
     return {
         # Hora actual en formato ISO 8601, p. ej. "2026-11-23T14:05:30.123456".
         "timestamp": datetime.now().isoformat(),
@@ -54,12 +60,24 @@ def generar_host_simulado(indice, prefijo="192.168.1"):
         # IP aleatoria en el rango privado 192.168.1.2 – 192.168.1.254.
         # random.randint(a, b) incluye ambos extremos.
         "ip": f"192.168.1.{random.randint(2, 254)}",
+
+        "mac": mac,
+        "hostname": f"host-{indice}.local",
+        "puerto_abierto": random.choice([22, 80, 443, 445, 3389]),
+        "latencia_ms": round(random.uniform(0.5, 45.0), 2),
         # En un escaneo real este campo dependería de si el host respondió al ping.
-        "estado": "activo",
+        "estado": random.choice(["activo","inactivo"]),
     }
 
 
-def escanear_red(cantidad=3):
+def hacer_ping(ip):
+    es_win = platform.system.lower() == "windows"
+    cmd = ["ping", "-n", "1", "-w", "300", ip] if es_win else ["ping", "-c", "1", "-w", "1", ip]
+    res = subprocess.run(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    return res.returncode == 0
+
+def escanear_red(cantidad=3, rango=".".join(obtener_ip_local().split(".")[:3]) + ".0/24"):
+
     """
     Coordina la generación de N hosts simulados y su persistencia en
     Inventario_Red.jsonl. Devuelve la lista de hosts para mostrarla en HTML.
@@ -88,6 +106,14 @@ def escanear_red(cantidad=3):
     Salida:
     list: Lista de dicts de hosts "descubiertos" en esta ejecución.
     """
+
+    if not re.match(r"^(\d{1,3}\.){3}\d{1,3}/(3[0-2]|[12]?\d)$", rango.strip()):
+        return []
+    try:
+        red = ipaddress.ip_network(rango.strip(), strict=False)
+    except ValueError:
+        return []
+
     # El valor viene del formulario como cadena (p. ej. "3").
     # int() lo convierte; si es inválido (p. ej. "abc"), usamos 3 por defecto.
     try:

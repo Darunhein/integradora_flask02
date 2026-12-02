@@ -171,8 +171,10 @@ def vista_dispositivos():
         elif accion == "escanear":
             # Obtiene el número de hosts del campo del formulario.
             cantidad = request.form.get("cantidad", "3")
+            #Gains the rango of the network from the form, for Scanning
+            rango= request.form.get("rango", "192.168.1.0/24")
             # escanear_red() genera los hosts y los guarda en el inventario.
-            hosts = escanear_red(cantidad)
+            hosts = escanear_red(cantidad, rango)
             flash(f"Escaneo simulado: {len(hosts)} host(s) guardados.", "ok")
 
         elif accion == "configurar_ip":
