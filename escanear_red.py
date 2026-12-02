@@ -10,21 +10,34 @@ Los datos se muestran en HTML, no en consola.
 import random
 from datetime import datetime
 
+# guardar_en_inventario escribe en Inventario_Red.jsonl (no en el log general).
 from Output import guardar_en_inventario
 
 
-def generar_host_simulado(indice):
+def generar_host_simulado(indice, prefijo="192.168.1"):
     """
-    Crea un diccionario con datos ficticios de un host de red.
+    Fabricates a dict with fictitious data of a network host
+    Makes no real connection to the network; everything is invented with random.
 
-    Autor: Alumno
-    Fecha de creación: 2026-11-23
+    ── FLUJO DE INFORMACIÓN ──────────────────────────────────────────────
+    1. Recibe un número entero "indice" (1, 2, 3...) que identifica la
+       posición del host dentro del escaneo actual.
+    2. Genera una IP aleatoria en el rango 192.168.1.2 - 192.168.1.254
+       usando random.randint(2, 254). Se excluye .0 (red) y .1 (gateway).
+    3. Fija el estado como "activo" (en una versión real dependería del ping).
+    4. Agrega un timestamp con la hora exacta de creación.
+    5. Devuelve el dict sin guardarlo aún (eso lo hace escanear_red).
+
+    ── POR QUÉ ASÍ ──────────────────────────────────────────────────────
+    Separar la CREACIÓN del host (esta función) del GUARDADO (escanear_red)
+    sigue el principio de responsabilidad única: si mañana se quiere hacer
+    un ping real, solo se modifica esta función; el guardado no cambia.
 
     Parámetros:
     indice (int): Número de host dentro del escaneo actual.
 
     Salida:
-    dict: Datos mínimos del host descubierto.
+    dict: Datos mínimos del host descubierto (simulado).
     """
     # TODO (alumno):
     # 1. Reemplazar esta IP ficticia por una generada a partir del
@@ -32,32 +45,57 @@ def generar_host_simulado(indice):
     # 2. Agregar campos: mac, hostname, puerto_abierto, latencia_ms.
     # 3. Usar random.choice para variar el estado (activo/inactivo).
     return {
+        # Hora actual en formato ISO 8601, p. ej. "2026-11-23T14:05:30.123456".
         "timestamp": datetime.now().isoformat(),
+        # Etiqueta fija que permite filtrar este tipo de registro en el inventario.
         "tipo": "host_descubierto",
+        # Número de orden del host en este escaneo (1, 2, 3...).
         "indice": indice,
+        # IP aleatoria en el rango privado 192.168.1.2 – 192.168.1.254.
+        # random.randint(a, b) incluye ambos extremos.
         "ip": f"192.168.1.{random.randint(2, 254)}",
+        # En un escaneo real este campo dependería de si el host respondió al ping.
         "estado": "activo",
     }
 
 
 def escanear_red(cantidad=3):
     """
-    Simula el descubrimiento de hosts y guarda cada hallazgo.
+    Coordina la generación de N hosts simulados y su persistencia en
+    Inventario_Red.jsonl. Devuelve la lista de hosts para mostrarla en HTML.
 
-    Autor: Alumno
-    Fecha de creación: 2026-11-23
+    ── FLUJO DE INFORMACIÓN ──────────────────────────────────────────────
+    1. Flask llama esta función con el número de hosts que el usuario
+       escribió en el formulario HTML (campo "cantidad").
+    2. Se convierte "cantidad" a entero porque viene como texto desde el form.
+       Si la conversión falla (texto no numérico) o es menor que 1,
+       se usa el valor seguro por defecto.
+    3. Se itera de 1 a cantidad (inclusive) generando un host por iteración.
+    4. Cada host se agrega a la lista "hosts" Y se guarda inmediatamente en
+       Inventario_Red.jsonl con guardar_en_inventario().
+    5. Al terminar se devuelve la lista completa para que Flask la pase al
+       template HTML y la muestre en pantalla.
+
+    ── POR QUÉ ASÍ ──────────────────────────────────────────────────────
+    Guardar cada host dentro del bucle (y no al final) garantiza que si
+    ocurre un error en la iteración N, los hosts 1..N-1 ya quedaron
+    persistidos y no se pierden. La conversión defensiva de "cantidad" es
+    necesaria porque los datos de formularios HTML siempre llegan como str.
 
     Parámetros:
-    cantidad (int): Número de hosts a simular (viene del formulario HTML).
+    cantidad (int | str): Número de hosts a simular (viene del formulario HTML).
 
     Salida:
-    list: Lista de hosts "descubiertos" en esta ejecución.
+    list: Lista de dicts de hosts "descubiertos" en esta ejecución.
     """
+    # El valor viene del formulario como cadena (p. ej. "3").
+    # int() lo convierte; si es inválido (p. ej. "abc"), usamos 3 por defecto.
     try:
         cantidad = int(cantidad)
     except (TypeError, ValueError):
         cantidad = 3
 
+    # Mínimo un host para que el escaneo tenga sentido.
     if cantidad < 1:
         cantidad = 1
 
@@ -68,9 +106,14 @@ def escanear_red(cantidad=3):
     # 4. Solo guardar hosts que respondan al ping.
 
     hosts = []
+    # range(1, cantidad + 1) genera los índices 1, 2, 3, ..., cantidad.
     for i in range(1, cantidad + 1):
+        # Genera el dict del host con datos aleatorios.
         host = generar_host_simulado(i)
+        # Agrega el host a la lista de retorno para mostrarlo en HTML.
         hosts.append(host)
+        # Persiste el host en Inventario_Red.jsonl inmediatamente.
         guardar_en_inventario(host)
 
+    # Devuelve la lista para que Flask la pase al template como variable.
     return hosts
