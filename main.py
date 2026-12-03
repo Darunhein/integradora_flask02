@@ -17,7 +17,7 @@ def main():
 
     # TODO (alumno): cambiar el puerto o desactivar debug en entrega final.
     # BEFORE: app.run(debug=True, port=5000) used a hardcoded port and debug=True.
-    # AFTER:  Port now reads from PORT env var (Step 7.1 partial); debug=True is still enabled.
+    # AFTER:  Port now reads from PORT env var (Step 7.1 partial).
     port = int(os.environ.get("PORT", 5000))
     app.run(debug=False, port=port)
 
