@@ -300,6 +300,7 @@
 
     <section>
       <h2>3. Inventario de dispositivos</h2>
+      <p class="muted">Hosts activos: <strong>{{ activos }}</strong></p>
       {% if inventario %}
         <div class="table-responsive">
           <table>
@@ -317,7 +318,10 @@
                 <tr>
                   <td>{{ loop.index }}</td>
                   <td>{{ item.get('tipo', 'N/D') }}</td>
-                  <td>{{ item.get('ip', 'N/D') }}</td>
+                  <td>
+                    {{ item.get('ip', 'N/D') }}
+                    {% if item.get('duplicado') %}<span class="estado">Duplicado</span>{% endif %}
+                  </td>
                   <td><span class="estado">{{ item.get('estado', 'N/D') }}</span></td>
                   <td>{{ item.get('timestamp', '') }}</td>
                 </tr>
@@ -328,6 +332,11 @@
       {% else %}
         <p class="muted" style="margin-bottom: 0;">Inventario vacío. Ejecuta primero el escaneo.</p>
       {% endif %}
+      <form method="get" style="margin-bottom: 0.85rem;"">
+        <label for="buscar_ip">Buscar por IP</label>
+        <input id ="buscar_ip" name="buscar_ip" value="{{ buscar_ip }}" placeholder="Ej. 192.168.1">
+        <button type="submit">Buscar</button>
+      </form>
     </section>
 
     <section>

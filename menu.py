@@ -32,7 +32,7 @@ from generador_logs import (
     simular_trafico,
 )
 from incidencias import consultar_incidencias, registrar_incidencia
-from inventario import ver_inventario
+from inventario import ver_inventario, contar_activos
 from reportes import obtener_reportes
 
 # Se crea la instancia global de Flask.
@@ -215,8 +215,11 @@ def vista_dispositivos():
 
     # Solo se ejecuta en peticiones GET (el POST ya retornó arriba).
     # Se leen los datos de archivo para pasarlos al template.
-    inventario = ver_inventario()     # Lista de hosts del inventario JSONL.
+    inventario = ver_inventario()
+    activos = contar_activos(inventario)     # Lista de hosts del inventario JSONL.
     reportes = obtener_reportes()     # Dict con estadísticas del log y el inventario.
+    buscar_ip = request.args.get("buscar_ip", "")
+    inventario = ver_inventario(buscar_ip=buscar_ip)
 
     # render_template busca "dispositivos.html" en la carpeta /templates,
     # lo procesa con Jinja2 reemplazando {{ variable }} con los valores reales,
@@ -226,6 +229,8 @@ def vista_dispositivos():
         info_red=info_red,              # Dict → muestra en la tabla de info.
         info_dispositivo=info_dispositivo,  # None o dict → no se usa en el template actual.
         inventario=inventario,          # List → se muestra en la tabla de inventario.
+        activos=activos,
+        buscar_ip=buscar_ip,
         reportes=reportes,              # Dict → se muestra en la sección de reportes.
         hosts=hosts,                    # List → disponible pero no se usa en la vista actual.
         resultado_ip=resultado_ip,      # None o dict → disponible para mostrar.

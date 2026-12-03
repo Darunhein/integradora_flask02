@@ -5,13 +5,19 @@ Propósito:
 Leer Inventario_Red.jsonl y devolver los datos para mostrarlos
 en templates/dispositivos.html.
 """
-
+from collections import Counter
+import ipaddress
 import json
 
 # ARCHIVO_INVENTARIO es la ruta absoluta a Inventario_Red.jsonl,
 # definida en Output.py para que todos los módulos usen el mismo archivo.
 from Output import ARCHIVO_INVENTARIO
 
+def _clave_ip(reg):
+    try:
+        return ipaddress.IPv4Address(reg.get("ip", "0.0.0.0"))
+    except ValueError:
+        return ipaddress.IPv4Address("0.0.0.0")
 
 def leer_inventario(nombre_archivo=ARCHIVO_INVENTARIO):
     """
@@ -60,15 +66,20 @@ def leer_inventario(nombre_archivo=ARCHIVO_INVENTARIO):
                 if not linea:
                     continue
                 # json.loads() convierte la cadena JSON a dict Python.
-                registros.append(json.loads(linea))
+                registro = json.loads(linea)
+                if registro.get("tipo") == "host_descubierto":
+                    registros.append(registro)
     except FileNotFoundError:
         # El archivo no existe aún: se devuelve lista vacía sin romper la app.
         return []
 
+    registros.sort(key=_clave_ip)
     return registros
 
+def contar_activos(registros): 
+    return sum(1 for r in registros if r.get("estado") == "activo")
 
-def ver_inventario():
+def ver_inventario(buscar_ip=""):
     """
     Interfaz pública que Flask (en menu.py) llama para obtener el inventario
     completo y pasarlo al template HTML como variable "inventario".
@@ -96,6 +107,13 @@ def ver_inventario():
     # TODO (alumno):
     # 1. Agregar búsqueda por IP (parámetro opcional desde Flask).
     # 2. Marcar dispositivos duplicados (misma IP más de una vez).
+    registros = leer_inventario()
+    conteo_ips = Counter(r.get("ip", "") for r in registros)
+    for r in registros:
+        r["duplicado"] = conteo_ips.get(r.get("ip", ""), 0) > 1
 
-    # Delega en leer_inventario() que hace la lectura real del archivo.
-    return leer_inventario()
+    buscar_ip = (buscar_ip or "").strip()
+    if buscar_ip:
+        registros = [r for r in registros if buscar_ip in r.get("ip", "")]
+    
+    return registros
