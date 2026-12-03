@@ -75,17 +75,18 @@ def vista_dispositivos():
             return redirect(url_for("vista_dispositivos"))
 
         if accion == "guardar_dispositivo":
-            info_dispositivo = guardar_info_dispositivo()
+            campos = request.form.getlist("campos")
+            info_dispositivo = guardar_info_dispositivo(campos=campos)
             guardar_comando_red()
             flash("Información del dispositivo guardada en Network_Logs.jsonl", "ok")
 
         elif accion == "escanear":
             try:
-                cantidad = int(request.form.get("cantidad_eventos", "50"))
+                cantidad = int(request.form.get("cantidad", "3"))
                 if not (1 <= cantidad <= 500):
                     raise ValueError
             except:
-                flash("La cantidad de eventos deve estar entre 1 y 500.", "Error")
+                flash("La cantidad de eventos deve estar entre 1 y 500.", "error")
                 return redirect(url_for("vista_dispositivos"))
             cantidad = request.form.get("cantidad", "3")
             rango= request.form.get("rango", "192.168.1.0/24")
@@ -99,8 +100,8 @@ def vista_dispositivos():
                 mascara=request.form.get("mascara", "255.255.255.0"),
                 gateway=request.form.get("gateway", "192.168.1.1"),
             )
-            if "Error" in resultado_ip:
-                flash(resultado_ip["Error"], "Error")
+            if "error" in resultado_ip:
+                flash(resultado_ip["error"], "error")
             else:
                 flash("Simulación de IP completada (NO se cambió la red real).", "ok")
 
@@ -113,12 +114,8 @@ def vista_dispositivos():
                 if not (1 <= cantidad <= 5000):
                     raise ValueError
             except:
-                flash("La cantidad de eventos deve estar entre 1 y 5000.", "Error")
+                flash("La cantidad de eventos deve estar entre 1 y 5000.", "error")
                 return redirect(url_for("vista_dispositivos"))
-            try:
-                cantidad = int(request.form.get("cantidad_eventos", "50"))
-            except ValueError:
-                cantidad = 50
             simular_trafico(cantidad)
             bloqueados = leer_logs_bloqueados()
             flash(
@@ -133,8 +130,6 @@ def vista_dispositivos():
     reportes = obtener_reportes()
     buscar_ip = request.args.get("buscar_ip", "")
     inventario = ver_inventario(buscar_ip=buscar_ip)
-    campos = request.form.getlist("campos")
-    info_dispositivo = guardar_info_dispositivo(campos=campos)
 
     return render_template(
         "dispositivos.html",
@@ -190,9 +185,13 @@ def vista_incidencias():
         flash(f"Incidencia #{nueva['id']} guardada en Network_Logs.jsonl", "ok")
         return redirect(url_for("vista_incidencias"))
 
-        estado_actual = request.args.get("estado", "")
-        q_actual = request.args.get("q", "")
-        lista = consultar_incidencias(estado=estado_actual, q=q_actual)
+    estado_actual = request.args.get("estado", "")
+    q_actual = request.args.get("q", "")
+    lista = consultar_incidencias(estado=estado_actual, q=q_actual)
 
     lista = consultar_incidencias()
-    return render_template("incidencias.html", incidencias=lista, estado_actual=estado_actual, q_actual=q_actual)
+    return render_template("incidencias.html", 
+        incidencias=lista,
+        estado_actual=estado_actual, 
+        q_actual=q_actual
+    )

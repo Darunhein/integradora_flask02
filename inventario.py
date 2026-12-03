@@ -42,7 +42,7 @@ def leer_inventario(nombre_archivo=ARCHIVO_INVENTARIO):
                 if not linea:
                     continue
                 registro = json.loads(linea)
-                if registro.get("tipo") == "host_descubierto":
+                if registro.get("tipo") in {"host_descubierto", "ip_configurada"}:
                     registros.append(registro)
     except FileNotFoundError:
         return []

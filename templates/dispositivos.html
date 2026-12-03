@@ -114,6 +114,11 @@
     .flash li {
       margin: 0.15rem 0;
     }
+    
+    .flash li.error {
+      color: #991b1b;
+      font-weight: 600;
+    }
 
     .warn {
       background: var(--warn-bg);
@@ -296,7 +301,7 @@
     {% if messages %}
     <ul class="flash">
       {% for category, message in messages %}
-      <li>{{ message }}</li>
+      <li class="{{ category }}">{{ message }}</li>
       {% endfor %}
     </ul>
     {% endif %}
@@ -305,20 +310,20 @@
     <section>
       <h2>1. Información del dispositivo local</h2>
       <p class="muted">Equivale a la opción 1 del menú de consola.</p>
-      <dl>
-        {% for clave, valor in info_red.items() %}
-        <label style="display: flex; align-items: center; gap: 0.4rem;">
-          <input type="checkbox" name="campos" value="{{ clave }}" checked style="width: auto;">
-          {{ clave }}
-        </label>
-        <dd>{{ valor }}</dd>
-        {% endfor %}
-      </dl>
       <form method="post" style="margin-top: 0.85rem;">
         <input type="hidden" name="accion" value="guardar_dispositivo">
+        <dl>
+          {% for clave, valor in info_red.items() %}
+          <label style="display: flex; align-items: center; gap: 0.4rem;">
+            <input type="checkbox" name="campos" value="{{ clave }}" checked style="width: auto;">
+            {{ clave }}
+          </label>
+          <dd>{{ valor }}</dd>
+          {% endfor %}
+        </dl>
         <!-- TODO (alumno): agregar checkbox para elegir qué campos guardar
              BEFORE: No checkboxes existed; all device fields were always saved.
-             AFTER:  Checkboxes added above in <dl> (note: currently outside <form> and not yet wired in POST). -->
+             AFTER:  Checkboxes added above in <dl>. -->
         <button type="submit">Guardar info en Network_Logs.jsonl</button>
       </form>
     </section>
@@ -341,7 +346,7 @@
       </section>
 
       <section>
-        <h2>7. Generar tráfico simulado</h2>
+        <h2>5. Generar tráfico simulado</h2>
         <p class="muted">Simulación de eventos. Guarda en Network_Logs.jsonl.</p>
         <form method="post">
           <input type="hidden" name="accion" value="simular_trafico">
@@ -355,14 +360,26 @@
     <section>
       <h2>3. Inventario de dispositivos</h2>
       <p class="muted">Hosts activos: <strong>{{ activos }}</strong></p>
-      {% if inventario %}
       <div class="table-responsive">
+        <form method="get" style="margin-bottom: 0.85rem;">
+          {% if inventario %}
+          <label for="buscar_ip">Buscar por IP</label>
+          <input id="buscar_ip" name="buscar_ip" value="{{ buscar_ip }}" placeholder="Ej. 192.168.1">
+          <button type="submit">Buscar</button>
+          {% if buscar_ip %}
+          <a href="{{ url_for('vista_dispositivos') }}" style="font-size: 0.9rem;">Limpiar filtro</a>
+          {% endif %}
+        </form>
         <table>
           <thead>
             <tr>
               <th>#</th>
               <th>Tipo</th>
               <th>IP</th>
+              <th>Hostname</th>
+              <th>MAC</th>
+              <th>Puerto</th>
+              <th>Latencia</th>
               <th>Estado</th>
               <th>Timestamp</th>
             </tr>
@@ -376,6 +393,16 @@
                 {{ item.get('ip', 'N/D') }}
                 {% if item.get('duplicado') %}<span class="estado">Duplicado</span>{% endif %}
               </td>
+              <td>{{ item.get('hostname', '—') }}</td>
+              <td>{{ item.get('mac', '—') }}</td>
+              <td>{{ item.get('puerto_abierto', '—') }}</td>
+              <td>
+                {% if item.get('latencia_ms') is not none %}
+                  {{ item.get('latencia_ms') }} ms
+                {% else %}
+                  —
+                {% endif %}
+              </td>
               <td><span class="estado">{{ item.get('estado', 'N/D') }}</span></td>
               <td>{{ item.get('timestamp', '') }}</td>
             </tr>
@@ -386,11 +413,6 @@
       {% else %}
       <p class="muted" style="margin-bottom: 0;">Inventario vacío. Ejecuta primero el escaneo.</p>
       {% endif %}
-      <form method="get" style="margin-bottom: 0.85rem;"">
-        <label for=" buscar_ip">Buscar por IP</label>
-        <input id="buscar_ip" name="buscar_ip" value="{{ buscar_ip }}" placeholder="Ej. 192.168.1">
-        <button type="submit">Buscar</button>
-      </form>
     </section>
 
     <section>
@@ -428,8 +450,8 @@
       </dl>
       <p class="muted" style="margin-top: 0.85rem;">Tipos en Network_Logs:</p>
       <ul class="report-list">
-        {% for tipo, cantidad in reportes.tipos_logs.items() %}
-        <li><strong>{{ tipo }}:</strong> {{ datos.cantidad }} ({{ datos.porcentaje }})</li>
+        {% for tipo, datos in reportes.tipos_logs.items() %}
+        <li><strong>{{ tipo }}:</strong> {{ datos.cantidad }} ({{ datos.porcentaje }}%)</li>
         {% else %}
         <li class="muted">Sin datos aún.</li>
         {% endfor %}
@@ -451,9 +473,16 @@
       </ul>
 
       {% if reportes.ultimos_5_logs %}
-        <p class="muted" style="margin-top: 0.85rem;">Ultimos 5 Logs:</p>
+        <p class="muted" style="margin-top: 0.85rem;">Últimos 5 Logs:</p>
         {% for log in reportes.ultimos_5_logs %}
           <pre>{{ log }}</pre>
+        {% endfor %}
+      {% endif %}
+
+      {% if reportes.ultimos_5_inventario %}
+        <p class="muted" style="margin-top: 0.85rem;">Últimos 5 del inventario:</p>
+        {% for item in reportes.ultimos_5_inventario %}
+          <pre>{{ item }}</pre>
         {% endfor %}
       {% endif %}
     </section>

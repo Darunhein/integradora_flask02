@@ -1,0 +1,7 @@
+{"timestamp": "2026-12-02T20:57:58.536900", "tipo": "host_descubierto", "indice": 1, "ip": "192.168.1.138", "mac": "dd:4b:03:cb:39:56", "hostname": "host-1.local", "puerto_abierto": 3389, "latencia_ms": 20.79, "estado": "inactivo"}
+{"timestamp": "2026-12-02T20:57:58.537343", "tipo": "host_descubierto", "indice": 2, "ip": "192.168.1.246", "mac": "eb:23:01:3b:c5:91", "hostname": "host-2.local", "puerto_abierto": 443, "latencia_ms": 35.18, "estado": "activo"}
+{"timestamp": "2026-12-02T20:57:58.538146", "tipo": "host_descubierto", "indice": 3, "ip": "192.168.1.228", "mac": "0b:3b:25:c9:07:13", "hostname": "host-3.local", "puerto_abierto": 445, "latencia_ms": 8.31, "estado": "activo"}
+{"timestamp": "2026-12-02T20:58:21.022702", "tipo": "ip_configurada", "interfaz": "Ethernet", "ip": "192.168.1.50", "estado": "simulado"}
+{"timestamp": "2026-12-02T21:01:20.485530", "tipo": "host_descubierto", "indice": 1, "ip": "192.168.10.162", "mac": "3f:ad:78:f8:54:bb", "hostname": "host-1.local", "puerto_abierto": 80, "latencia_ms": 25.91, "estado": "activo"}
+{"timestamp": "2026-12-02T21:01:20.486374", "tipo": "host_descubierto", "indice": 2, "ip": "192.168.10.80", "mac": "62:72:c3:41:a7:93", "hostname": "host-2.local", "puerto_abierto": 443, "latencia_ms": 29.24, "estado": "activo"}
+{"timestamp": "2026-12-02T21:01:20.487282", "tipo": "host_descubierto", "indice": 3, "ip": "192.168.10.75", "mac": "63:5c:73:b5:64:46", "hostname": "host-3.local", "puerto_abierto": 80, "latencia_ms": 7.64, "estado": "inactivo"}

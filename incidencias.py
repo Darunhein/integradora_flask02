@@ -21,7 +21,7 @@ def registrar_incidencia(titulo="", descripcion="", estado="abierta", ip_afectad
     estado = (estado or "abierta").strip()
     ip_afectada = (ip_afectada or "").strip()
     
-    ESTADOS_VALIDOS ={"abierta", "en proceso", "cerrada"}
+    ESTADOS_VALIDOS ={"abierta", "en_proceso", "cerrada"}
     PRIORIDADES_VALIDAS ={"baja", "media", "alta"}
 
     if estado not in ESTADOS_VALIDOS:
@@ -81,7 +81,7 @@ def consultar_incidencias(estado="", q=""):
                      continue
                   if q and q not in registro.get("titulo", "").lower():
                      continue
-                encontradas.append(registro)
+                  encontradas.append(registro)
                 
     except FileNotFoundError:
         return []

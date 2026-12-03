@@ -3,12 +3,11 @@ Simulated IP configuration module (never modifies real lab network settings).
 """
 import ipaddress
 from datetime import datetime
-from ipaddress import IPv4Address
 import socket
 
-from Output import ARCHIVO_LOG, guardar_jsonl, guardar_en_inventario, guardar_jsonl
+from Output import ARCHIVO_LOG, guardar_jsonl, guardar_en_inventario
 
-def _es_ipv4_valida(valor, mask="255.255.255.0"):
+def _es_ipv4_valida(valor, es_mascara="255.255.255.0"):
    """
    Validates an IPv4 address (and netmask) using Python's ipaddress module.
 
@@ -16,9 +15,11 @@ def _es_ipv4_valida(valor, mask="255.255.255.0"):
    Why: ipaddress rejects out-of-range octets (e.g. 999.x.x.x) that simple regexes allow.
    """
    try:
-      ipaddress.IPv4Address(valor)
-      ipaddress.IPv4Network(f"0.0.0.0/{mask}", strict=False)
-      return True
+        if es_mascara:
+            ipaddress.IPv4Network(f"0.0.0.0/{valor}", strict=False)
+        else:
+            ipaddress.IPv4Address(valor)
+        return True
    except ValueError:
       return False
 
@@ -64,9 +65,13 @@ def configurar_ip_simulada(
 
     _ejemplo_cambio_real_comentado()
 
-    for name, valor in [("Nueva IP", nueva_ip), ("Mascara", mascara), ("Gateway", gateway)]:
-      if not _es_ipv4_valida(valor):
-         return{"Error": f"El campo '{name}' ({valor}) no tiene una IPv4 valida."}
+    for name, valor,es_mask in [
+        ("Nueva IP", nueva_ip, False), 
+        ("Máscara", mascara, True), 
+        ("Gateway", gateway, False)
+    ]:
+        if not _es_ipv4_valida(valor, es_mascara=es_mask):
+            return {"Error": f"El campo '{name}' ({valor}) no tiene una IPv4 valida."}
 
     registro = {
         "timestamp": datetime.now().isoformat(),

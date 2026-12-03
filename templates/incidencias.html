@@ -77,6 +77,10 @@
       border-radius: 6px;
       list-style: none;
     }
+    .flash li.error {
+      color: #991b1b;
+      font-weight: 600;
+    }
     form {
       display: grid;
       gap: 0.6rem;
@@ -140,7 +144,7 @@
       {% if messages %}
         <ul class="flash">
           {% for category, message in messages %}
-            <li>{{ message }}</li>
+            <li class="{{ category }}">{{ message }}</li>
           {% endfor %}
         </ul>
       {% endif %}
@@ -178,7 +182,6 @@
         <!-- TODO (alumno): agregar campo prioridad y validarlo en incidencias.py
              BEFORE: Form had no priority field and incidencias.py had no allowlist check.
              AFTER:  Added <select id="prioridad"> above and validation in incidencias.py/menu.py. -->
-
         <button type="submit">Guardar incidencia</button>
       </form>
     </section>
@@ -187,9 +190,9 @@
       <form method="get" style="margin-bottom: 1rem;">
         <label for="filtro_estado">Filtrar por estado</label>
         <select id="filtro_estado" name="estado">
-          <option value="abierta {% if estado_actual == 'abierta' %} selected{% endif %}">abierta</option>
-          <option value="en_proceso {% if estado_actual == 'en_proceso' %} selected{% endif %}">en_proceso</option>
-          <option value="cerrada {% if estado_actual == 'cerrada' %} selected{% endif %}">cerrada</option>
+          <option value="abierta" {% if estado_actual == 'abierta' %} selected{% endif %}>abierta</option>
+          <option value="en_proceso" {% if estado_actual == 'en_proceso' %} selected{% endif %}>en_proceso</option>
+          <option value="cerrada" {% if estado_actual == 'cerrada' %} selected{% endif %}>cerrada</option>
           <option value="">All of the above</option>
         </select>
         <label for="q">Buscar en Título</label>

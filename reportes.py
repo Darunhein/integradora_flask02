@@ -30,7 +30,6 @@ def leer_jsonl(nombre_archivo):
                 except json.JSONDecodeError:
                     print("Error al decodificar JSON")
                     continue
-                registros.append(json.loads(linea))
     except FileNotFoundError:
         return []
     return registros

@@ -28,9 +28,7 @@ def guardar_info_dispositivo(jsonl_file=ARCHIVO_LOG, campos=None):
         "hostname": "hostname",
     }
 
-    if campos is not None:
-        permitidos = {EQUIVALENCIAS.get(c, c) for c in campos}
-        data = {k: v for k, v in data.items() if k =="timestamp" or k in permitidos}
+    
         
     data = {
         "timestamp": datetime.utcnow().isoformat(),
@@ -70,6 +68,10 @@ def guardar_info_dispositivo(jsonl_file=ARCHIVO_LOG, campos=None):
             },
         })
 
+    if campos is not None:
+        permitidos = {EQUIVALENCIAS.get(c, c) for c in campos}
+        data = {k: v for k, v in data.items() if k =="timestamp" or k in permitidos}
+        
     guardar_jsonl(data, jsonl_file)
     return data
 
