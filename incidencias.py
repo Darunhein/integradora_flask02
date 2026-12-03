@@ -75,7 +75,10 @@ def consultar_incidencias(estado="", q=""):
                 linea = linea.strip()
                 if not linea:
                     continue
-                registro = json.loads(linea)
+                try: 
+                    registro = json.loads(linea)
+                except json.JSONDecodeError:
+                    continue
                 if registro.get("tipo") == "incidencia":
                   if estado and registro.get("estado") != estado:
                      continue

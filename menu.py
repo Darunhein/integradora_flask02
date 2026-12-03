@@ -68,7 +68,7 @@ def vista_dispositivos():
 
         # TODO (alumno): validar cada formulario antes de ejecutar la acción.
         # BEFORE: No allowlist check on "accion" and minimal input bounds validation.
-        # AFTER:  Checks ACCIONES_VALIDAS and adds range validation (note: escanear reads wrong field/overwrites).
+        # AFTER:  Checks ACCIONES_VALIDAS and adds range validation.
         ACCIONES_VALIDAS = {"guardar_dispositivo", "escanear", "configurar_ip", "simular_trafico"}
         if accion not in ACCIONES_VALIDAS:
             flash("Acción no reconocida.", "error")
@@ -85,13 +85,16 @@ def vista_dispositivos():
                 cantidad = int(request.form.get("cantidad", "3"))
                 if not (1 <= cantidad <= 500):
                     raise ValueError
-            except:
-                flash("La cantidad de eventos deve estar entre 1 y 500.", "error")
+            except ValueError:
+                flash("La cantidad de hosts debe estar entre 1 y 500.", "error")
                 return redirect(url_for("vista_dispositivos"))
-            cantidad = request.form.get("cantidad", "3")
+
             rango= request.form.get("rango", "192.168.1.0/24")
             hosts = escanear_red(cantidad, rango)
-            flash(f"Escaneo simulado: {len(hosts)} host(s) guardados.", "ok")
+            if not hosts:
+                flash("El rango de red no es válido (usa CIDR, ej. 192.168.1.0/24).", "error")
+            else:
+                flash(f"Escaneo simulado: {len(hosts)} host(s) encontrados.", "ok")
 
         elif accion == "configurar_ip":
             resultado_ip = configurar_ip_simulada(
@@ -108,13 +111,13 @@ def vista_dispositivos():
         elif accion == "simular_trafico":
             # TODO (alumno): pedir cantidad desde el formulario (ya está el campo).
             # BEFORE: Read cantidad_eventos with silent fallback to 50 on ValueError.
-            # AFTER:  Validates 1..5000 with error flash (redundant second try/except still below).
+            # AFTER:  Validates 1..5000 with error flash.
             try:
                 cantidad = int(request.form.get("cantidad_eventos", "50"))
                 if not (1 <= cantidad <= 5000):
                     raise ValueError
             except:
-                flash("La cantidad de eventos deve estar entre 1 y 5000.", "error")
+                flash("La cantidad de eventos debe estar entre 1 y 5000.", "error")
                 return redirect(url_for("vista_dispositivos"))
             simular_trafico(cantidad)
             bloqueados = leer_logs_bloqueados()
@@ -189,7 +192,6 @@ def vista_incidencias():
     q_actual = request.args.get("q", "")
     lista = consultar_incidencias(estado=estado_actual, q=q_actual)
 
-    lista = consultar_incidencias()
     return render_template("incidencias.html", 
         incidencias=lista,
         estado_actual=estado_actual, 

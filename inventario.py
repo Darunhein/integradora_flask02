@@ -41,7 +41,10 @@ def leer_inventario(nombre_archivo=ARCHIVO_INVENTARIO):
                 linea = linea.strip()
                 if not linea:
                     continue
-                registro = json.loads(linea)
+                try: 
+                    registro = json.loads(linea)
+                except json.JSONDecodeError:
+                    continue
                 if registro.get("tipo") in {"host_descubierto", "ip_configurada"}:
                     registros.append(registro)
     except FileNotFoundError:

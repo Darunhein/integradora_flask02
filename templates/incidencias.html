@@ -190,10 +190,10 @@
       <form method="get" style="margin-bottom: 1rem;">
         <label for="filtro_estado">Filtrar por estado</label>
         <select id="filtro_estado" name="estado">
+          <option value="" {% if not estado_actual %}selected{% endif %}>Todos</option>
           <option value="abierta" {% if estado_actual == 'abierta' %} selected{% endif %}>abierta</option>
           <option value="en_proceso" {% if estado_actual == 'en_proceso' %} selected{% endif %}>en_proceso</option>
           <option value="cerrada" {% if estado_actual == 'cerrada' %} selected{% endif %}>cerrada</option>
-          <option value="">All of the above</option>
         </select>
         <label for="q">Buscar en Título</label>
         <input id="q" name="q" value="{{ q_actual }}" placeholder="Palabra_clave..." type="text">
@@ -237,7 +237,7 @@
       {% endif %}
       <!-- TODO (alumno): filtrar por estado con un select + query string
            BEFORE: Table always displayed all incidents with no filter controls.
-           AFTER:  Added GET filter form (estado + q) above (note: <option value> attribute bug on lines 190-192). -->
+           AFTER:  Added GET filter form (estado + q) above. -->
     </section>
   </main>
 </body>

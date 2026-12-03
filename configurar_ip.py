@@ -7,7 +7,7 @@ import socket
 
 from Output import ARCHIVO_LOG, guardar_jsonl, guardar_en_inventario
 
-def _es_ipv4_valida(valor, es_mascara="255.255.255.0"):
+def _es_ipv4_valida(valor, es_mascara=False):
    """
    Validates an IPv4 address (and netmask) using Python's ipaddress module.
 
@@ -71,7 +71,7 @@ def configurar_ip_simulada(
         ("Gateway", gateway, False)
     ]:
         if not _es_ipv4_valida(valor, es_mascara=es_mask):
-            return {"Error": f"El campo '{name}' ({valor}) no tiene una IPv4 valida."}
+            return {"error": f"El campo '{name}' ({valor}) no tiene una IPv4 valida."}
 
     registro = {
         "timestamp": datetime.now().isoformat(),

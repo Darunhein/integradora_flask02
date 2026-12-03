@@ -114,7 +114,7 @@
     .flash li {
       margin: 0.15rem 0;
     }
-    
+
     .flash li.error {
       color: #991b1b;
       font-weight: 600;
@@ -314,10 +314,12 @@
         <input type="hidden" name="accion" value="guardar_dispositivo">
         <dl>
           {% for clave, valor in info_red.items() %}
-          <label style="display: flex; align-items: center; gap: 0.4rem;">
-            <input type="checkbox" name="campos" value="{{ clave }}" checked style="width: auto;">
-            {{ clave }}
-          </label>
+          <dt>
+            <label style="display: flex; align-items: center; gap: 0.4rem;">
+              <input type="checkbox" name="campos" value="{{ clave }}" checked style="width: auto;">
+              {{ clave }}
+            </label>
+          </dt>
           <dd>{{ valor }}</dd>
           {% endfor %}
         </dl>
@@ -360,16 +362,16 @@
     <section>
       <h2>3. Inventario de dispositivos</h2>
       <p class="muted">Hosts activos: <strong>{{ activos }}</strong></p>
+      <form method="get" style="margin-bottom: 0.85rem;">
+        <label for="buscar_ip">Buscar por IP</label>
+        <input id="buscar_ip" name="buscar_ip" value="{{ buscar_ip }}" placeholder="Ej. 192.168.1">
+        <button type="submit">Buscar</button>
+        {% if buscar_ip %}
+        <a href="{{ url_for('vista_dispositivos') }}" style="font-size: 0.9rem;">Limpiar filtro</a>
+        {% endif %}
+      </form>
+      {% if inventario %}
       <div class="table-responsive">
-        <form method="get" style="margin-bottom: 0.85rem;">
-          {% if inventario %}
-          <label for="buscar_ip">Buscar por IP</label>
-          <input id="buscar_ip" name="buscar_ip" value="{{ buscar_ip }}" placeholder="Ej. 192.168.1">
-          <button type="submit">Buscar</button>
-          {% if buscar_ip %}
-          <a href="{{ url_for('vista_dispositivos') }}" style="font-size: 0.9rem;">Limpiar filtro</a>
-          {% endif %}
-        </form>
         <table>
           <thead>
             <tr>
@@ -398,9 +400,9 @@
               <td>{{ item.get('puerto_abierto', '—') }}</td>
               <td>
                 {% if item.get('latencia_ms') is not none %}
-                  {{ item.get('latencia_ms') }} ms
+                {{ item.get('latencia_ms') }} ms
                 {% else %}
-                  —
+                —
                 {% endif %}
               </td>
               <td><span class="estado">{{ item.get('estado', 'N/D') }}</span></td>
@@ -473,17 +475,17 @@
       </ul>
 
       {% if reportes.ultimos_5_logs %}
-        <p class="muted" style="margin-top: 0.85rem;">Últimos 5 Logs:</p>
-        {% for log in reportes.ultimos_5_logs %}
-          <pre>{{ log }}</pre>
-        {% endfor %}
+      <p class="muted" style="margin-top: 0.85rem;">Últimos 5 Logs:</p>
+      {% for log in reportes.ultimos_5_logs %}
+      <pre>{{ log }}</pre>
+      {% endfor %}
       {% endif %}
 
       {% if reportes.ultimos_5_inventario %}
-        <p class="muted" style="margin-top: 0.85rem;">Últimos 5 del inventario:</p>
-        {% for item in reportes.ultimos_5_inventario %}
-          <pre>{{ item }}</pre>
-        {% endfor %}
+      <p class="muted" style="margin-top: 0.85rem;">Últimos 5 del inventario:</p>
+      {% for item in reportes.ultimos_5_inventario %}
+      <pre>{{ item }}</pre>
+      {% endfor %}
       {% endif %}
     </section>
   </main>
