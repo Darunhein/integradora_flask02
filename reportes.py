@@ -10,6 +10,7 @@ import json
 
 # Se importan las rutas de ambos archivos JSONL desde Output.py.
 from Output import ARCHIVO_INVENTARIO, ARCHIVO_LOG
+from collections import Counter
 
 
 def leer_jsonl(nombre_archivo):
@@ -48,6 +49,11 @@ def leer_jsonl(nombre_archivo):
                 if not linea:
                     continue
                 # TODO (alumno): envolver json.loads en try/except por línea corrupta.
+                try: 
+                    registros.append(json.loads(linea))
+                except json.JSONDecodeError:
+                    print("Error al decodificar JSON")
+                    continue
                 registros.append(json.loads(linea))
     except FileNotFoundError:
         # El archivo todavía no existe: se devuelve lista vacía sin crashear.
@@ -89,10 +95,16 @@ def resumen_por_tipo(registros):
         # conteo.get(tipo, 0) devuelve 0 la primera vez que aparece ese tipo.
         # Luego suma 1 y lo guarda de vuelta en el dict.
         conteo[tipo] = conteo.get(tipo, 0) + 1
-
     # TODO (alumno): ordenar de mayor a menor y calcular porcentajes.
-    return conteo
-
+    total = len(registros)
+    ordenado = sorted(conteo.items(), key = lambda par: par[1], reverse=True)
+    return {
+        tipo: {
+            "cantidad": cantidad,
+            "porcentaje": round((cantidad / total) * 100, 1) if total > 0 else 0.0,
+        }
+        for tipo, cantidad in ordenado
+    }
 
 def obtener_reportes():
     """
@@ -134,6 +146,8 @@ def obtener_reportes():
     logs = leer_jsonl(ARCHIVO_LOG)
     # Carga todos los registros del inventario de red.
     inventario = leer_jsonl(ARCHIVO_INVENTARIO)
+    conteo_ips = Counter(r.get("ip") for r in inventario if r.get("ip"))
+    ips_repetidas = {ip: cnt for ip, cnt in conteo_ips.items() if cnt > 1}
 
     # List comprehension: filtra solo los eventos con estado "BLOQUEADO".
     # r.get("estado") devuelve None si el campo no existe, así que la
@@ -159,4 +173,7 @@ def obtener_reportes():
         "ultimo_log": logs[-1] if logs else None,
         # Ídem para el inventario.
         "ultimo_inventario": inventario[-1] if inventario else None,
+        "ultimos_5_logs": logs[-5:][::-1],
+        "ultimos_5_inventario": inventario[-5:][::-1],
+        "ips_repetidas": ips_repetidas,
     }

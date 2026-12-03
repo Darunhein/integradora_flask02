@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -16,22 +17,27 @@
       --warn: #9a3412;
       --warn-bg: #fff7ed;
     }
+
     * {
       box-sizing: border-box;
     }
-    html, body {
+
+    html,
+    body {
       margin: 0;
       padding: 0;
       width: 100%;
       max-width: 100%;
       overflow-x: hidden;
     }
+
     body {
       font-family: "Segoe UI", Tahoma, sans-serif;
       background: var(--bg);
       color: var(--text);
       line-height: 1.5;
     }
+
     header {
       background: #102a43;
       color: #fff;
@@ -39,20 +45,24 @@
       width: 100%;
       box-sizing: border-box;
     }
+
     header h1 {
       margin: 0 0 0.25rem;
       font-size: 1.35rem;
     }
+
     header p {
       margin: 0;
       color: #bcccdc;
       font-size: 0.95rem;
     }
+
     nav {
       display: flex;
       gap: 0.75rem;
       margin-top: 0.85rem;
     }
+
     nav a {
       color: #fff;
       text-decoration: none;
@@ -61,9 +71,12 @@
       border-radius: 4px;
       font-size: 0.9rem;
     }
-    nav a.active, nav a:hover {
+
+    nav a.active,
+    nav a:hover {
       background: rgba(255, 255, 255, 0.12);
     }
+
     main {
       max-width: 900px;
       margin: 1.25rem auto 2rem;
@@ -73,6 +86,7 @@
       width: 100%;
       min-width: 0;
     }
+
     section {
       background: var(--card);
       border: 1px solid var(--line);
@@ -80,11 +94,13 @@
       padding: 1rem 1.1rem;
       min-width: 0;
     }
+
     h2 {
       margin: 0 0 0.75rem;
       font-size: 1.1rem;
       color: var(--accent);
     }
+
     .flash {
       background: var(--accent-soft);
       border: 1px solid #9ed5bf;
@@ -94,9 +110,11 @@
       list-style: none;
       margin: 0;
     }
+
     .flash li {
       margin: 0.15rem 0;
     }
+
     .warn {
       background: var(--warn-bg);
       border: 1px solid #fdba74;
@@ -106,6 +124,7 @@
       font-size: 0.92rem;
       line-height: 1.45;
     }
+
     dl {
       display: grid;
       grid-template-columns: 160px 1fr;
@@ -113,36 +132,46 @@
       margin: 0;
       align-items: baseline;
     }
+
     dt {
       color: var(--muted);
       font-weight: 600;
       font-size: 0.92rem;
     }
+
     dd {
       margin: 0;
       word-break: break-word;
       font-size: 0.92rem;
     }
+
     @media (max-width: 520px) {
       dl {
         grid-template-columns: 1fr;
         gap: 0.2rem 0;
       }
+
       dd {
         margin-bottom: 0.35rem;
       }
     }
+
     form {
       display: grid;
       gap: 0.6rem;
       max-width: 520px;
       width: 100%;
     }
+
     label {
       font-size: 0.9rem;
       color: var(--muted);
     }
-    input, select, textarea, button {
+
+    input,
+    select,
+    textarea,
+    button {
       font: inherit;
       padding: 0.45rem 0.55rem;
       border: 1px solid var(--line);
@@ -150,10 +179,14 @@
       width: 100%;
       box-sizing: border-box;
     }
-    input:focus, select:focus, textarea:focus {
+
+    input:focus,
+    select:focus,
+    textarea:focus {
       outline: none;
       border-color: var(--accent);
     }
+
     button {
       background: var(--accent);
       color: #fff;
@@ -162,34 +195,42 @@
       width: fit-content;
       padding: 0.45rem 0.85rem;
     }
+
     button:hover {
       filter: brightness(1.05);
     }
+
     .table-responsive {
       width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
     }
+
     table {
       width: 100%;
       border-collapse: collapse;
       font-size: 0.92rem;
     }
-    th, td {
+
+    th,
+    td {
       border-bottom: 1px solid var(--line);
       text-align: left;
       padding: 0.45rem 0.35rem;
       vertical-align: top;
     }
+
     th {
       color: var(--muted);
       font-weight: 600;
     }
+
     .muted {
       color: var(--muted);
       font-size: 0.9rem;
       margin: 0 0 0.75rem;
     }
+
     .estado {
       display: inline-block;
       padding: 0.1rem 0.45rem;
@@ -198,26 +239,31 @@
       color: #0e7490;
       font-size: 0.8rem;
     }
+
     .grid-2 {
       display: grid;
       gap: 1rem;
       min-width: 0;
     }
+
     @media (min-width: 800px) {
       .grid-2 {
         grid-template-columns: 1fr 1fr;
       }
     }
+
     .report-list {
       list-style: none;
       padding: 0;
       margin: 0.35rem 0 0.75rem;
     }
+
     .report-list li {
       padding: 0.2rem 0;
       color: var(--text);
       font-size: 0.92rem;
     }
+
     pre {
       background: #f0f4f8;
       border: 1px solid var(--line);
@@ -234,6 +280,7 @@
     }
   </style>
 </head>
+
 <body>
   <header>
     <h1>Integradora Flask — Dispositivos y red</h1>
@@ -246,13 +293,13 @@
 
   <main>
     {% with messages = get_flashed_messages(with_categories=true) %}
-      {% if messages %}
-        <ul class="flash">
-          {% for category, message in messages %}
-            <li>{{ message }}</li>
-          {% endfor %}
-        </ul>
-      {% endif %}
+    {% if messages %}
+    <ul class="flash">
+      {% for category, message in messages %}
+      <li>{{ message }}</li>
+      {% endfor %}
+    </ul>
+    {% endif %}
     {% endwith %}
 
     <section>
@@ -260,11 +307,11 @@
       <p class="muted">Equivale a la opción 1 del menú de consola.</p>
       <dl>
         {% for clave, valor in info_red.items() %}
-          <label style="display: flex; align-items: center; gap: 0.4rem;">
-            <input type="checkbox" name="campos" value="{{ clave }}" checked style="width: auto;">
-            {{ clave }}
-          </label>
-          <dd>{{ valor }}</dd>
+        <label style="display: flex; align-items: center; gap: 0.4rem;">
+          <input type="checkbox" name="campos" value="{{ clave }}" checked style="width: auto;">
+          {{ clave }}
+        </label>
+        <dd>{{ valor }}</dd>
         {% endfor %}
       </dl>
       <form method="post" style="margin-top: 0.85rem;">
@@ -305,39 +352,39 @@
       <h2>3. Inventario de dispositivos</h2>
       <p class="muted">Hosts activos: <strong>{{ activos }}</strong></p>
       {% if inventario %}
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>#</th>
-                <th>Tipo</th>
-                <th>IP</th>
-                <th>Estado</th>
-                <th>Timestamp</th>
-              </tr>
-            </thead>
-            <tbody>
-              {% for item in inventario %}
-                <tr>
-                  <td>{{ loop.index }}</td>
-                  <td>{{ item.get('tipo', 'N/D') }}</td>
-                  <td>
-                    {{ item.get('ip', 'N/D') }}
-                    {% if item.get('duplicado') %}<span class="estado">Duplicado</span>{% endif %}
-                  </td>
-                  <td><span class="estado">{{ item.get('estado', 'N/D') }}</span></td>
-                  <td>{{ item.get('timestamp', '') }}</td>
-                </tr>
-              {% endfor %}
-            </tbody>
-          </table>
-        </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Tipo</th>
+              <th>IP</th>
+              <th>Estado</th>
+              <th>Timestamp</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for item in inventario %}
+            <tr>
+              <td>{{ loop.index }}</td>
+              <td>{{ item.get('tipo', 'N/D') }}</td>
+              <td>
+                {{ item.get('ip', 'N/D') }}
+                {% if item.get('duplicado') %}<span class="estado">Duplicado</span>{% endif %}
+              </td>
+              <td><span class="estado">{{ item.get('estado', 'N/D') }}</span></td>
+              <td>{{ item.get('timestamp', '') }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
       {% else %}
-        <p class="muted" style="margin-bottom: 0;">Inventario vacío. Ejecuta primero el escaneo.</p>
+      <p class="muted" style="margin-bottom: 0;">Inventario vacío. Ejecuta primero el escaneo.</p>
       {% endif %}
       <form method="get" style="margin-bottom: 0.85rem;"">
-        <label for="buscar_ip">Buscar por IP</label>
-        <input id ="buscar_ip" name="buscar_ip" value="{{ buscar_ip }}" placeholder="Ej. 192.168.1">
+        <label for=" buscar_ip">Buscar por IP</label>
+        <input id="buscar_ip" name="buscar_ip" value="{{ buscar_ip }}" placeholder="Ej. 192.168.1">
         <button type="submit">Buscar</button>
       </form>
     </section>
@@ -376,17 +423,33 @@
       <p class="muted" style="margin-top: 0.85rem;">Tipos en Network_Logs:</p>
       <ul class="report-list">
         {% for tipo, cantidad in reportes.tipos_logs.items() %}
-          <li><strong>{{ tipo }}:</strong> {{ cantidad }}</li>
+        <li><strong>{{ tipo }}:</strong> {{ datos.cantidad }} ({{ datos.porcentaje }})</li>
         {% else %}
-          <li class="muted">Sin datos aún.</li>
+        <li class="muted">Sin datos aún.</li>
         {% endfor %}
       </ul>
       {% if reportes.ultimo_log %}
-        <p class="muted" style="margin-top: 0.85rem;">Último log:</p>
-        <pre>{{ reportes.ultimo_log }}</pre>
+      <p class="muted" style="margin-top: 0.85rem;">Último log:</p>
+      <pre>{{ reportes.ultimo_log }}</pre>
       {% endif %}
       <!-- TODO (alumno): mostrar últimos 5 registros y porcentajes -->
+      <p class="muted" style="margin-top: 0.85rem;">IPs repetidas en inventario</p>
+      <ul class="report-list">
+        {% for ip, cantidad in reportes.ips_repetidas.items() %}
+        <li><strong>{{ ip }}:</strong> {{ cantidad }} veces</li>
+        {% else %}
+        <li class="muted">Sin IPs Repetidas.</li>
+        {% endfor %}
+      </ul>
+
+      {% if reportes.ultimos_5_logs %}
+        <p class="muted" style="margin-top: 0.85rem;">Ultimos 5 Logs:</p>
+        {% for log in reportes.ultimos_5_logs %}
+          <pre>{{ log }}</pre>
+        {% endfor %}
+      {% endif %}
     </section>
   </main>
 </body>
+
 </html>
