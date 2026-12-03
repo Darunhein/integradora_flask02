@@ -260,7 +260,10 @@
       <p class="muted">Equivale a la opción 1 del menú de consola.</p>
       <dl>
         {% for clave, valor in info_red.items() %}
-          <dt>{{ clave }}</dt>
+          <label style="display: flex; align-items: center; gap: 0.4rem;">
+            <input type="checkbox" name="campos" value="{{ clave }}" checked style="width: auto;">
+            {{ clave }}
+          </label>
           <dd>{{ valor }}</dd>
         {% endfor %}
       </dl>

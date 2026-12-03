@@ -15,7 +15,7 @@ except ImportError:
     psutil = None
 
 
-def guardar_info_dispositivo(jsonl_file=ARCHIVO_LOG):
+def guardar_info_dispositivo(jsonl_file=ARCHIVO_LOG, campos=None):
     """
     Recopila información técnica detallada del equipo local usando librerías
     estándar de Python (socket, platform, uuid) y opcionalmente psutil,
@@ -60,6 +60,18 @@ def guardar_info_dispositivo(jsonl_file=ARCHIVO_LOG):
     Salida:
     dict: Todos los datos recopilados del dispositivo.
     """
+    EQUIVALENCIAS = {
+        "ip_local": "ip",
+        "mac_address": "mac",
+        "sistema_operativo": "system",
+        "version_sistema": "release",
+        "hostname": "hostname",
+    }
+
+    if campos is not None:
+        permitidos = {EQUIVALENCIAS.get(c, c) for c in campos}
+        data = {k: v for k, v in data.items() if k =="timestamp" or k in permitidos}
+        
     # Bloque de datos base obtenidos con librerías estándar de Python.
     data = {
         # datetime.utcnow() devuelve la hora actual en UTC (sin zona horaria).

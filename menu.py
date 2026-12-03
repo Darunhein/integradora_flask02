@@ -158,6 +158,10 @@ def vista_dispositivos():
         accion = request.form.get("accion", "")
 
         # TODO (alumno): validar cada formulario antes de ejecutar la acción.
+        ACCIONES_VALIDAS = {"guardar_dispositivo", "escanear", "configurar_ip", "simular_trafico"}
+        if accion not in ACCIONES_VALIDAS:
+            flash("Acción no reconocida.", "error")
+            return redirect(url_for("vista_dispositivos"))
 
         if accion == "guardar_dispositivo":
             # Recopila datos del equipo local y los guarda en Network_Logs.jsonl.
@@ -169,6 +173,13 @@ def vista_dispositivos():
             flash("Información del dispositivo guardada en Network_Logs.jsonl", "ok")
 
         elif accion == "escanear":
+            try:
+                cantidad = int(request.form.get("cantidad_eventos", "50"))
+                if not (1 <= cantidad <= 500):
+                    raise ValueError
+            except:
+                flash("La cantidad de eventos deve estar entre 1 y 500.", "Error")
+                return redirect(url_for("vista_dispositivos"))
             # Obtiene el número de hosts del campo del formulario.
             cantidad = request.form.get("cantidad", "3")
             #Gains the rango of the network from the form, for Scanning
@@ -195,6 +206,13 @@ def vista_dispositivos():
         elif accion == "simular_trafico":
             # TODO (alumno): pedir cantidad desde el formulario (ya está el campo).
             try:
+                cantidad = int(request.form.get("cantidad_eventos", "50"))
+                if not (1 <= cantidad <= 5000):
+                    raise ValueError
+            except:
+                flash("La cantidad de eventos deve estar entre 1 y 5000.", "Error")
+                return redirect(url_for("vista_dispositivos"))
+            try:
                 # int() puede lanzar ValueError si el campo no es un número.
                 cantidad = int(request.form.get("cantidad_eventos", "50"))
             except ValueError:
@@ -220,6 +238,8 @@ def vista_dispositivos():
     reportes = obtener_reportes()     # Dict con estadísticas del log y el inventario.
     buscar_ip = request.args.get("buscar_ip", "")
     inventario = ver_inventario(buscar_ip=buscar_ip)
+    campos = request.form.getlist("campos")
+    info_dispositivo = guardar_info_dispositivo(campos=campos)
 
     # render_template busca "dispositivos.html" en la carpeta /templates,
     # lo procesa con Jinja2 reemplazando {{ variable }} con los valores reales,
