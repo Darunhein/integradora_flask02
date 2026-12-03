@@ -175,7 +175,9 @@
           <option value="en_proceso">en_proceso</option>
           <option value="cerrada">cerrada</option>
         </select>
-        <!-- TODO (alumno): agregar campo prioridad y validarlo en incidencias.py -->
+        <!-- TODO (alumno): agregar campo prioridad y validarlo en incidencias.py
+             BEFORE: Form had no priority field and incidencias.py had no allowlist check.
+             AFTER:  Added <select id="prioridad"> above and validation in incidencias.py/menu.py. -->
 
         <button type="submit">Guardar incidencia</button>
       </form>
@@ -230,7 +232,9 @@
       {% else %}
         <p class="muted">No hay incidencias todavía. Registra la primera arriba.</p>
       {% endif %}
-      <!-- TODO (alumno): filtrar por estado con un select + query string -->
+      <!-- TODO (alumno): filtrar por estado con un select + query string
+           BEFORE: Table always displayed all incidents with no filter controls.
+           AFTER:  Added GET filter form (estado + q) above (note: <option value> attribute bug on lines 190-192). -->
     </section>
   </main>
 </body>

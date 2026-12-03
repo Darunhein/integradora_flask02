@@ -316,7 +316,9 @@
       </dl>
       <form method="post" style="margin-top: 0.85rem;">
         <input type="hidden" name="accion" value="guardar_dispositivo">
-        <!-- TODO (alumno): agregar checkbox para elegir qué campos guardar -->
+        <!-- TODO (alumno): agregar checkbox para elegir qué campos guardar
+             BEFORE: No checkboxes existed; all device fields were always saved.
+             AFTER:  Checkboxes added above in <dl> (note: currently outside <form> and not yet wired in POST). -->
         <button type="submit">Guardar info en Network_Logs.jsonl</button>
       </form>
     </section>
@@ -331,7 +333,9 @@
           <input id="cantidad" name="cantidad" type="number" min="1" value="3">
           <label for="rango">Rango de Red</label>
           <input id="rango" name="rango" value="192.168.1.0/24" placeholder="192.168.1.0/24">
-          <!-- TODO (alumno): agregar campo rango de red (ej. 192.168.1.0/24) -->
+          <!-- TODO (alumno): agregar campo rango de red (ej. 192.168.1.0/24)
+               BEFORE: Scan form only asked for host count (cantidad).
+               AFTER:  Added <input id="rango" name="rango"> above. -->
           <button type="submit">Ejecutar escaneo simulado</button>
         </form>
       </section>
@@ -405,7 +409,9 @@
         <input id="mascara" name="mascara" value="255.255.255.0">
         <label for="gateway">Gateway</label>
         <input id="gateway" name="gateway" value="192.168.1.1">
-        <!-- TODO (alumno): validar formato IPv4 en el backend -->
+        <!-- TODO (alumno): validar formato IPv4 en el backend
+             BEFORE: Form values went straight into the log unvalidated.
+             AFTER:  configurar_ip.py validates IPv4 via _es_ipv4_valida() and menu.py flashes any error. -->
         <button type="submit">Simular cambio de IP</button>
       </form>
     </section>
@@ -432,7 +438,9 @@
       <p class="muted" style="margin-top: 0.85rem;">Último log:</p>
       <pre>{{ reportes.ultimo_log }}</pre>
       {% endif %}
-      <!-- TODO (alumno): mostrar últimos 5 registros y porcentajes -->
+      <!-- TODO (alumno): mostrar últimos 5 registros y porcentajes
+           BEFORE: Section 6 only showed raw counts per type and the single last log.
+           AFTER:  Added repeated IPs, last 5 logs, and percentage output (note: loop variable mismatch bug on lines 431-432). -->
       <p class="muted" style="margin-top: 0.85rem;">IPs repetidas en inventario</p>
       <ul class="report-list">
         {% for ip, cantidad in reportes.ips_repetidas.items() %}
